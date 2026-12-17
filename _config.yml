@@ -1,0 +1,20 @@
+# Configuração do GitHub Pages (Jekyll)
+# O site é HTML estático: o Jekyll apenas copia os ficheiros.
+# Pastas/ficheiros começados por "_" (ex.: _dev, _arquivo-php) e ficheiros ocultos (.htaccess) não são publicados.
+
+exclude:
+  - README.md
+  - .gitignore
+  # Fotos originais (o site usa as versões otimizadas em assets/img/obras)
+  - aluminio
+  - claraboias
+  - pvc
+  - portadas
+  - portas/entrada
+  - portas/predio
+  - guardasdevidro
+  - estores
+  - marquises
+  - imagens
+  - "telheiros/*.jpeg"
+  - assets/img/empresa.jpeg

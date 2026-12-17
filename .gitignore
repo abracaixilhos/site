@@ -1,0 +1,8 @@
+# Ficheiros do sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+__pycache__/
+*.pyc
+# Dados temporários do formulário PHP antigo (não usado)
+_storage/

@@ -1,0 +1,87 @@
+# =====================================================================
+#  Abracaixilhos — configuração Apache (segurança, cache, URLs)
+# =====================================================================
+
+Options -Indexes -MultiViews
+ServerSignature Off
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Forçar HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Remover www
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Bloquear ficheiros e pastas privadas
+  RewriteRule ^(_dev|_storage)(/|$) - [F,L]
+  RewriteRule ^(config\.php|README\.md|.*\.(py|sh|log|bak|sql|ini|env|lock))$ - [F,L,NC]
+  RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+  # Redirecionar URLs antigos do WordPress
+  RewriteRule ^empresa/?$ /empresa.html [R=301,L]
+  RewriteRule ^servicos/?$ /servicos.html [R=301,L]
+  RewriteRule ^galeria/?$ /galeria.html [R=301,L]
+  RewriteRule ^contactos?/?$ /contactos.html [R=301,L]
+  RewriteRule ^politica-privacidade/?$ /privacidade.html [R=301,L]
+  RewriteRule ^montagem-de-corte-termico/?$ /servicos.html#janelas-aluminio [R=301,NE,L]
+  RewriteRule ^montagem-de-pvc/?$ /servicos.html#pvc [R=301,NE,L]
+  RewriteRule ^montagem-de-portas-de-entrada/?$ /servicos.html#portas-entrada [R=301,NE,L]
+  RewriteRule ^montagem-de-claraboias/?$ /servicos.html#claraboias [R=301,NE,L]
+  RewriteRule ^montagem-de-portadas/?$ /servicos.html#portadas [R=301,NE,L]
+  RewriteRule ^montagem-de-estores-termicos-eletricos-ou-manuais/?$ /servicos.html#estores [R=301,NE,L]
+  RewriteRule ^montagem-de-guardas-de-vidro/?$ /servicos.html#guardas-vidro [R=301,NE,L]
+  RewriteRule ^montagem-de-guardas-de-casas-de-banho/?$ /servicos.html#guardas-banho [R=301,NE,L]
+  RewriteRule ^telheiros/?$ /servicos.html#telheiros [R=301,NE,L]
+  RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php|wp-content|wp-includes)(/|$) - [F,L,NC]
+</IfModule>
+
+# Segurança extra caso mod_rewrite não esteja ativo
+<FilesMatch "^(config\.php|README\.md)$|\.(py|sh|log|bak|sql|ini|env)$">
+  Require all denied
+</FilesMatch>
+
+# O site não usa PHP (formulário via FormSubmit)
+<FilesMatch "\.php$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml text/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+</IfModule>
